@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'newsfeed_screen.dart';
-import 'notification_screen.dart'; // STEP 5: the new screen.
+import 'notification_screen.dart';
+import 'profile_screen.dart'; // LAB 3A: the new Profile screen.
 
 // The main screen: an app bar and a bottom navigation bar.
 // Tapping a tab shows its page and updates the AppBar title.
@@ -17,14 +18,15 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
-  // ENHANCEMENT 3: more tabs (now 5). Each page matches one nav item,
+  // Tabs (5). LAB 3A: the last tab "Menu" was replaced by Profile.
+  // Each page matches one nav item,
   // in the same order as the BottomNavigationBarItems below.
   static const List<Widget> _pages = <Widget>[
     NewsFeedScreen(),
     _PlaceholderPage(icon: Icons.people, label: 'Friends'),
     _PlaceholderPage(icon: Icons.ondemand_video, label: 'Videos'),
     NotificationScreen(), // STEP 5: replaces Center(child: Text(...)).
-    _PlaceholderPage(icon: Icons.menu, label: 'Menu'),
+    ProfileScreen(), // LAB 3A: was the Menu placeholder.
   ];
 
   // ENHANCEMENT 2: one title per tab. The first is the app name, so the
@@ -34,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
     'Friends',
     'Videos',
     'Notifications',
-    'Menu',
+    AppProfile.name, // LAB 3A: Profile tab shows your name.
   ];
 
   void _onItemTapped(int index) {
@@ -73,7 +75,8 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.notifications),
             label: 'Notifications',
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.menu), label: 'Menu'),
+          // LAB 3A: Profile replaces Menu.
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
         currentIndex: _selectedIndex,
         selectedItemColor: AppColors.facebookBlue,

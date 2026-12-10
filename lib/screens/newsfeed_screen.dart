@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import '../widgets/newsfeed_card.dart';
+import '../constants.dart';
+import '../widgets/post_card.dart'; // LAB 3A: was newsfeed_card.dart
 
 // The newsfeed: a list of 10 posts.
-// Post 1 is YOUR post, post 2 is your classmate's, and 8 more were added.
+// LAB 3A, ENHANCEMENT 1: imageUrl and profileImageUrl accept an ASSET
+// path, a NETWORK link, or an empty value (a fallback is shown).
 
 class Post {
   Post({
@@ -10,21 +12,21 @@ class Post {
     required this.date,
     required this.text,
     required this.likes,
-    // ENHANCEMENT 1: "number of values" are now set per post.
     this.comments = 0,
     this.shares = 0,
-    this.imageAsset,
-    // ENHANCEMENT 1: show a grey placeholder box when there is no image?
+    this.imageUrl, // was imageAsset: now asset OR network
+    this.profileImageUrl, // avatar: asset OR network
     this.showPlaceholder = false,
   });
 
   final String authorName;
-  final String date; // ENHANCEMENT 1: every post has its own date.
+  final String date;
   final String text;
   int likes;
   final int comments;
   final int shares;
-  final String? imageAsset;
+  final String? imageUrl;
+  final String? profileImageUrl;
   final bool showPlaceholder;
 }
 
@@ -36,18 +38,22 @@ class NewsFeedScreen extends StatefulWidget {
 }
 
 class _NewsFeedScreenState extends State<NewsFeedScreen> {
-  // GENERAL ENHANCEMENT: 10 posts.
+  // Local avatar used by most posts (asset). If the file is missing,
+  // the person icon fallback shows.
+  static const String _pfp = 'assets/images/pfp.jpeg';
+
   final List<Post> _posts = [
-    // 1: your Lab 1A post (no image, no placeholder).
+    // 1: your post. Avatar = your profile picture (asset).
     Post(
-      authorName: 'James Manuel',
+      authorName: AppProfile.name,
       date: 'August 10, 1999',
       text: 'Top 1 yearner student :))',
       likes: 6767,
       comments: 120,
       shares: 15,
+      profileImageUrl: AppProfile.avatar,
     ),
-    // 2: your classmate's Lab 1A post. Now uses meme3.jpg.
+    // 2: asset image (meme3.jpg).
     Post(
       authorName: 'Daniel Estabillo',
       date: 'January 99, 1834',
@@ -55,9 +61,10 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       likes: 13,
       comments: 4,
       shares: 1,
-      imageAsset: 'assets/images/meme3.jpg',
+      imageUrl: 'assets/images/meme3.jpg',
+      profileImageUrl: _pfp,
     ),
-    // 3: image post (meme.jpg).
+    // 3: asset image (meme.jpg).
     Post(
       authorName: 'Dave Contado',
       date: 'December 1, 2026',
@@ -65,9 +72,10 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       likes: 482,
       comments: 37,
       shares: 12,
-      imageAsset: 'assets/images/meme.jpg',
+      imageUrl: 'assets/images/meme.jpg',
+      profileImageUrl: _pfp,
     ),
-    // 4: image post (meme2.jpg).
+    // 4: asset image + NETWORK avatar.
     Post(
       authorName: 'Jacho Aberin',
       date: 'November 30, 2026',
@@ -75,9 +83,10 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       likes: 733,
       comments: 2,
       shares: 90,
-      imageAsset: 'assets/images/meme2.jpg',
+      imageUrl: 'assets/images/meme2.jpg',
+      profileImageUrl: 'https://picsum.photos/id/1005/150/150',
     ),
-    // 5-10: text only. Post 7 shows the grey placeholder (no image yet).
+    // 5: NETWORK post image. Offline -> grey placeholder.
     Post(
       authorName: 'Si Charley Lang',
       date: 'November 29, 2026',
@@ -85,7 +94,10 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       likes: 210,
       comments: 18,
       shares: 3,
+      imageUrl: 'https://picsum.photos/id/237/600/400',
+      profileImageUrl: _pfp,
     ),
+    // 6: no image, but a placeholder box is requested.
     Post(
       authorName: 'Daniel Dump',
       date: 'November 28, 2026',
@@ -93,8 +105,10 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       likes: 95,
       comments: 9,
       shares: 0,
-      showPlaceholder: true, // placeholder box, but no real image.
+      profileImageUrl: _pfp,
+      showPlaceholder: true,
     ),
+    // 7-10: text only.
     Post(
       authorName: 'Daniel Kulot Lang',
       date: 'November 27, 2026',
@@ -102,6 +116,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       likes: 305,
       comments: 41,
       shares: 6,
+      profileImageUrl: _pfp,
     ),
     Post(
       authorName: 'Daniel Trippings Lang',
@@ -110,7 +125,9 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       likes: 158,
       comments: 22,
       shares: 2,
+      profileImageUrl: _pfp,
     ),
+    // 9: EMPTY avatar value -> person icon fallback (Enhancement 1).
     Post(
       authorName: 'Ex Ko',
       date: 'November 22, 2026',
@@ -118,14 +135,16 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       likes: 421,
       comments: 15,
       shares: 28,
+      profileImageUrl: '',
     ),
     Post(
       authorName: 'brrtbrrt patapim',
       date: 'November 20, 2026',
-      text: 'Lab 2A done. Time to sleep for a week.',
+      text: 'Lab 3A done. Time to sleep for a week.',
       likes: 77,
       comments: 5,
       shares: 1,
+      profileImageUrl: _pfp,
     ),
   ];
 
@@ -141,15 +160,17 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
       itemCount: _posts.length,
       itemBuilder: (context, index) {
         final post = _posts[index];
-        return NewsFeedCard(
-          authorName: post.authorName,
+        // LAB 3A: PostCard uses the portal's parameter names.
+        return PostCard(
+          userName: post.authorName,
+          postContent: post.text,
+          numOfLikes: post.likes,
           date: post.date,
-          text: post.text,
-          likes: post.likes,
-          comments: post.comments, // ENHANCEMENT 1
-          shares: post.shares, // ENHANCEMENT 1
-          imageAsset: post.imageAsset,
-          showPlaceholder: post.showPlaceholder, // ENHANCEMENT 1
+          comments: post.comments,
+          shares: post.shares,
+          imageUrl: post.imageUrl,
+          profileImageUrl: post.profileImageUrl,
+          showPlaceholder: post.showPlaceholder,
           onLike: () => _likePost(index),
         );
       },
